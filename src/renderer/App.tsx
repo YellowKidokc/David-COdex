@@ -1,6 +1,64 @@
 import './App.css';
 
 export default function App() {
+  const downloadFile = (filename: string, contents: string, type: string) => {
+    const blob = new Blob([contents], { type });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportHtml = () => {
+    const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Theophysics Vault Export</title>
+    <style>
+      body { font-family: Inter, system-ui, sans-serif; background: #0f172a; color: #e2e8f0; padding: 32px; }
+      h1 { font-size: 32px; margin-bottom: 8px; }
+      p { color: #94a3b8; }
+      .card { background: #111827; padding: 16px; border-radius: 16px; margin-top: 20px; }
+      .link { color: #38bdf8; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <h1>D1.2 — Bit Definition</h1>
+    <p>Exported HTML snapshot. Linked layers and navigation render as standalone pages.</p>
+    <div class="card">
+      <strong>Quick Summary</strong>
+      <p>Bit = minimal unit of distinction (binary choice)</p>
+      <p>Bridge Count: 7/10 • Chain Position: 5 of 188</p>
+      <a class="link" href="index.html">Back to Master Index</a>
+    </div>
+  </body>
+</html>`;
+    downloadFile('theophysics-d1-2.html', html, 'text/html');
+  };
+
+  const handleExportBundle = () => {
+    const pages = Array.from({ length: 188 }, (_, index) => ({
+      id: index + 1,
+      slug: `axiom-${String(index + 1).padStart(3, '0')}`,
+      title: `Axiom ${index + 1}`,
+      exportPath: `axioms/axiom-${String(index + 1).padStart(3, '0')}.html`,
+    }));
+    const payload = JSON.stringify(
+      {
+        exportedAt: new Date().toISOString(),
+        total: pages.length,
+        pages,
+      },
+      null,
+      2,
+    );
+    downloadFile('theophysics-axiom-index.json', payload, 'application/json');
+  };
+
   return (
     <div className="app">
       <aside className="sidebar left">
@@ -113,13 +171,13 @@ export default function App() {
             </div>
           </div>
           <div className="export-actions">
-            <button type="button" className="primary">
-              Export Markdown Site
+            <button type="button" className="primary" onClick={handleExportHtml}>
+              Export HTML Site
             </button>
             <button type="button" className="ghost">
               Preview Site Map
             </button>
-            <button type="button" className="ghost">
+            <button type="button" className="ghost" onClick={handleExportBundle}>
               Download 188-Axiom Bundle
             </button>
           </div>
