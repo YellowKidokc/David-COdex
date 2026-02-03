@@ -130,13 +130,13 @@ export function formatMarkdownContent(content: string): string {
   let listItems: string[] = [];
 
   for (const line of listLines) {
-    if (line.trim().match(/^[-*]\s/)) {
+    if (line.trim().match(/^[-*•]\s/)) {
       inList = true;
-      const content = line.trim().replace(/^[-*]\s+/, "");
+      const content = line.trim().replace(/^[-*•]\s+/, "");
       listItems.push(`<li>${content}</li>`);
     } else {
       if (inList && listItems.length > 0) {
-        result.push(`<ul>${listItems.join("")}</ul>`);
+        result.push(`__LIST__${listItems.join("")}__ENDLIST__`);
         listItems = [];
         inList = false;
       }
@@ -144,13 +144,20 @@ export function formatMarkdownContent(content: string): string {
     }
   }
   if (inList && listItems.length > 0) {
-    result.push(`<ul>${listItems.join("")}</ul>`);
+    result.push(`__LIST__${listItems.join("")}__ENDLIST__`);
   }
   formatted = result.join("\n");
 
-  // Convert paragraphs (double line breaks)
+  // Convert paragraphs (double line breaks) - but preserve list markers
   formatted = formatted.replace(/\n\n+/g, "</p><p>");
   formatted = "<p>" + formatted + "</p>";
+
+  // Restore lists (before line break conversion)
+  formatted = formatted.replace(
+    /<p>__LIST__(.*?)__ENDLIST__<\/p>/g,
+    "<ul>$1</ul>",
+  );
+  formatted = formatted.replace(/__LIST__(.*?)__ENDLIST__/g, "<ul>$1</ul>");
 
   // Single line breaks within paragraphs
   formatted = formatted.replace(/\n/g, "<br>");
