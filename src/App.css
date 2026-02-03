@@ -40,6 +40,7 @@ body {
 #root {
   display: flex;
   min-height: 100vh;
+  width: 100%;
 }
 
 /* ===== Layout: Left Sidebar ===== */
@@ -112,8 +113,9 @@ body {
 /* ===== Layout: Main ===== */
 .main-content {
   flex: 1;
-  max-width: 900px;
-  padding: 32px 40px;
+  max-width: 1000px;
+  width: 100%;
+  padding: 40px 60px;
   margin: 0 auto;
   overflow-y: auto;
 }
@@ -997,11 +999,12 @@ body {
 
 /* ===== Section Content Formatting ===== */
 .section-content {
-  padding: 1.25rem 1.75rem;
-  font-size: 0.92rem;
-  line-height: 1.7;
+  padding: 1.5rem 2rem;
+  font-size: 0.95rem;
+  line-height: 1.8;
   background: rgba(255, 255, 255, 0.01);
   border-radius: 0 0 6px 6px;
+  max-width: 100%;
 }
 
 .section-content p {
